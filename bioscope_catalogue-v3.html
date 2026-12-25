@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIOSCOPE — 2026 Movie Catalogue</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-2: #1e1e1e;
+      --border: #2a2a2a;
+      --text: #f5f5f5;
+      --muted: #9a9a9a;
+      --accent: #b81d24;
+      --accent-hover: #d3232b;
+      --star: #f5c518;
+      --badge-bg: rgba(0, 0, 0, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 10, 10, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      font-size: 1.05rem;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: #282828;
+      border-color: #3d3d3d;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-imdb {
+      background: var(--star);
+      border-color: var(--star);
+      color: #000;
+      font-weight: 800;
+    }
+
+    .btn-imdb:hover {
+      background: #e0b212;
+    }
+
+    /* Controls */
+    .controls {
+      max-width: 1400px;
+      margin: 10px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1 1 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .sort-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Sync progress bar */
+    .sync-bar-wrap {
+      display: none;
+      max-width: 1400px;
+      margin: 8px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .sync-bar-wrap.active {
+      display: block;
+    }
+
+    .sync-bar-track {
+      height: 4px;
+      background: #262626;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .sync-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--star);
+      transition: width 0.2s;
+    }
+
+    /* Genre pills */
+    .genre-bar {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 10px 14px 4px;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .genre-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      white-space: nowrap;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: #444;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Status line */
+    .status-line {
+      max-width: 1400px;
+      margin: 6px auto 8px;
+      padding: 0 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Poster Grid (matches screenshot: 3-col mobile, scales up on desktop) */
+    .grid {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        padding: 0 14px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    /* Card */
+    .card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card.selected .poster-wrap {
+      outline: 2px solid var(--star);
+      outline-offset: 2px;
+    }
+
+    .poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #161616;
+    }
+
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Cam Quality tag for releases within last 45 days */
+    .badge-cam {
+      position: absolute;
+      top: 24px;
+      left: 0;
+      background: #d97706;
+      color: #000;
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-bottom-right-radius: 4px;
+      letter-spacing: 0.2px;
+      z-index: 2;
+    }
+
+    .tag-cam {
+      background: #d97706;
+      border-color: #d97706;
+      color: #000;
+      font-weight: 800;
+    }
+
+    /* Top-left red badge */
+    .badge-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-bottom-right-radius: 4px;
+      letter-spacing: 0.2px;
+      max-width: 88%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom-right star rating badge */
+    .badge-rating {
+      position: absolute;
+      bottom: 5px;
+      right: 5px;
+      background: var(--badge-bg);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .badge-rating .star {
+      color: var(--star);
+      font-size: 0.72rem;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .card-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: -2px;
+    }
+
+    /* Sticky bottom bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(18, 18, 18, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: none;
+    }
+
+    .bottom-bar.visible {
+      display: block;
+    }
+
+    .bottom-bar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bottom-info {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .bottom-info span {
+      color: var(--star);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .modal-hero {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .modal-poster {
+      width: 115px;
+      aspect-ratio: 2 / 3;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #1d1d1d;
+    }
+
+    .modal-meta h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+      padding-right: 26px;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tag-red {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .modal-plot {
+      font-size: 0.84rem;
+      color: #d0d0d0;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .showtimes-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .showtimes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .time-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .time-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .help-text {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .help-text a {
+      color: var(--star);
+      text-decoration: none;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-logo">BIOSCOPE</div>
+        <div class="brand-sub">2026 CATALOGUE</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="syncBtn" title="Fetch real posters & ratings from OMDb/IMDb">
+          <span>★</span> Sync IMDb
+        </button>
+        <button class="btn" id="settingsBtn" title="OMDb API Key Settings">
+          ⚙ Key
+        </button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search 2026 movies..." />
+      <select id="sortSelect" class="sort-select" aria-label="Sort movies">
+        <option value="default">Sort: Default</option>
+        <option value="rating">Sort: Highest Rated</option>
+        <option value="title">Sort: A–Z</option>
+      </select>
+    </div>
+
+    <div class="sync-bar-wrap" id="syncBarWrap">
+      <div id="syncStatusText">Syncing with OMDb/IMDb...</div>
+      <div class="sync-bar-track">
+        <div class="sync-bar-fill" id="syncBarFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="genre-bar" id="genreBar"></nav>
+
+  <div class="status-line">
+    <span id="countText">Showing 0 movies</span>
+    <span id="syncedCountText"></span>
+  </div>
+
+  <main class="grid" id="movieGrid"></main>
+
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-bar-inner">
+      <div class="bottom-info">Selected: <span id="selectedCount">0</span> movie(s)</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="clearSelBtn">Clear</button>
+        <button class="btn btn-primary" id="confirmBtn">Confirm Selection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Movie Details Modal -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <button class="modal-close" id="closeDetailModal">&times;</button>
+      <div class="modal-hero">
+        <img id="modalPoster" class="modal-poster" alt="" />
+        <div class="modal-meta">
+          <h2 id="modalTitle"></h2>
+          <div class="meta-tags">
+            <span class="tag tag-red" id="modalFormat"></span>
+            <span class="tag tag-cam" id="modalCam" style="display:none;">[Cam Quality]</span>
+            <span class="tag" id="modalGenre"></span>
+            <span class="tag" id="modalRating"></span>
+            <span class="tag">2026</span>
+          </div>
+          <p class="modal-plot" id="modalPlot"></p>
+        </div>
+      </div>
+
+      <div class="showtimes-label">Select Showtime</div>
+      <div class="showtimes" id="showtimesContainer">
+        <button class="time-chip active" data-time="11:30 AM">11:30 AM</button>
+        <button class="time-chip" data-time="2:45 PM">2:45 PM</button>
+        <button class="time-chip" data-time="6:15 PM">6:15 PM</button>
+        <button class="time-chip" data-time="9:30 PM">9:30 PM</button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="toggleSelectBtn">Select Movie</button>
+        <a id="imdbLinkBtn" class="btn btn-imdb" href="#" target="_blank" rel="noopener noreferrer">View on IMDb ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <button class="modal-close" id="closeSettingsModal">&times;</button>
+      <h2 style="font-size:1.08rem; margin-bottom:10px;">OMDb / IMDb Live Sync</h2>
+      <p class="help-text">
+        An OMDb API key is already built in and syncs automatically when this page opens. You can override it below with your own key from
+        <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener noreferrer">omdbapi.com/apikey.aspx</a>.
+        Results are cached in your browser's localStorage.
+      </p>
+      <label class="field-label" for="apiKeyInput">OMDb API Key</label>
+      <input type="text" id="apiKeyInput" class="field-input" placeholder="e.g. a1b2c3d4" />
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-primary" id="saveKeyBtn">Save Key</button>
+        <button class="btn" id="clearCacheBtn">Clear Cached Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GENRES = [
+      "All",
+      "Action, Thriller & Crime",
+      "Sci-Fi, Superhero & Fantasy",
+      "Horror & Supernatural Thriller",
+      "Animation & Family",
+      "Comedy & Satire",
+      "Drama, Biopic & Literary",
+      "International & World Cinema"
+    ];
+
+    const GENRE_COLORS = {
+      "Action, Thriller & Crime": ["#3b0d12", "#141414", "#e63946"],
+      "Sci-Fi, Superhero & Fantasy": ["#0b2545", "#11152c", "#38bdf8"],
+      "Horror & Supernatural Thriller": ["#1f0f24", "#0c0c0c", "#c084fc"],
+      "Animation & Family": ["#0f3443", "#1e3a2f", "#fbbf24"],
+      "Comedy & Satire": ["#3d2b0a", "#18140d", "#f59e0b"],
+      "Drama, Biopic & Literary": ["#2d1b1e", "#121212", "#fb7185"],
+      "International & World Cinema": ["#122b29", "#0f172a", "#2dd4bf"]
+    };
+
+    const RAW_MOVIES = [
+      // Action, Thriller & Crime (30)
+      { title: "6 Underground", genre: "Action, Thriller & Crime", format: "IMAX 2D" },
+      { title: "Agent Zeta", genre: "Action, Thriller & Crime", format: "Dolby Atmos" },
+      { title: "Alpha", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "Apex", genre: "Action, Thriller & Crime", format: "IMAX 2D" },
+      { title: "Brothers Under Fire", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "Counterattack", genre: "Action, Thriller & Crime", format: "Dual Audio" },
+      { title: "Crime 101", genre: "Action, Thriller & Crime", format: "Dolby Atmos" },
+      { title: "Extraction", genre: "Action, Thriller & Crime", format: "IMAX 2D" },
+      { title: "Fall 2: Deadpoint", genre: "Action, Thriller & Crime", format: "4DX" },
+      { title: "Heart of the Beast", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "Mayday", genre: "Action, Thriller & Crime", format: "Dolby Atmos" },
+      { title: "Mutiny", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "Never Surrender", genre: "Action, Thriller & Crime", format: "Dual Audio" },
+      { title: "Nobody", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "Obliterated", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "Peaky Blinders: The Immortal Man", genre: "Action, Thriller & Crime", format: "Dolby Atmos" },
+      { title: "Soulcatcher", genre: "Action, Thriller & Crime", format: "Dual Audio" },
+      { title: "The Beast", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "The Bluff", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "The Collector", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "The Debt Collector", genre: "Action, Thriller & Crime", format: "Dual Audio" },
+      { title: "The Fix", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "The Furious", genre: "Action, Thriller & Crime", format: "4DX" },
+      { title: "The Mongoose", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "The Rip", genre: "Action, Thriller & Crime", format: "Dolby Atmos" },
+      { title: "The Siege of Jadotville", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "The Union", genre: "Action, Thriller & Crime", format: "Dual Audio" },
+      { title: "The Whisper Man", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "Vengeance", genre: "Action, Thriller & Crime", format: "2D HD" },
+      { title: "War Machine", genre: "Action, Thriller & Crime", format: "IMAX 2D" },
+
+      // Sci-Fi, Superhero & Fantasy (9)
+      { title: "Avengers: Doomsday", genre: "Sci-Fi, Superhero & Fantasy", format: "IMAX 3D" },
+      { title: "Disclosure Day", genre: "Sci-Fi, Superhero & Fantasy", format: "IMAX 2D" },
+      { title: "Dune: Part Three", genre: "Sci-Fi, Superhero & Fantasy", format: "IMAX 70mm" },
+      { title: "Godzilla Minus Zero", genre: "Sci-Fi, Superhero & Fantasy", format: "IMAX 2D" },
+      { title: "Masters of the Universe", genre: "Sci-Fi, Superhero & Fantasy", format: "3D Dolby" },
+      { title: "Project Hail Mary", genre: "Sci-Fi, Superhero & Fantasy", format: "IMAX 2D" },
+      { title: "Spider-Man: Brand New Day", genre: "Sci-Fi, Superhero & Fantasy", format: "IMAX 3D" },
+      { title: "The Hunger Games: Sunrise on the Reaping", genre: "Sci-Fi, Superhero & Fantasy", format: "Dolby Atmos" },
+      { title: "The Odyssey", genre: "Sci-Fi, Superhero & Fantasy", format: "IMAX 70mm" },
+
+      // Horror & Supernatural Thriller (16)
+      { title: "28 Years Later: The Bone Temple", genre: "Horror & Supernatural Thriller", format: "Dolby Atmos" },
+      { title: "Backrooms", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "Buddy", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "Camp Miasma", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "Exit 8", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "Hokum", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "Leviticus", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "Never After Dark", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "Obsession", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "Resident Evil", genre: "Horror & Supernatural Thriller", format: "4DX" },
+      { title: "Send Help", genre: "Horror & Supernatural Thriller", format: "Dolby Atmos" },
+      { title: "The Bride!", genre: "Horror & Supernatural Thriller", format: "IMAX 2D" },
+      { title: "The Cycle", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "The End of Oak Street", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "We Bury the Dead", genre: "Horror & Supernatural Thriller", format: "2D HD" },
+      { title: "Werwulf", genre: "Horror & Supernatural Thriller", format: "Dolby Atmos" },
+
+      // Animation & Family (12)
+      { title: "Avatar Aang: The Last Airbender", genre: "Animation & Family", format: "3D Dolby" },
+      { title: "Forgotten Island", genre: "Animation & Family", format: "2D HD" },
+      { title: "GOAT", genre: "Animation & Family", format: "3D HD" },
+      { title: "Hexed", genre: "Animation & Family", format: "2D HD" },
+      { title: "Hoppers", genre: "Animation & Family", format: "3D HD" },
+      { title: "Minions & Monsters", genre: "Animation & Family", format: "3D Dolby" },
+      { title: "Ray Gunn", genre: "Animation & Family", format: "Dual Audio" },
+      { title: "Steps", genre: "Animation & Family", format: "2D HD" },
+      { title: "The Sheep Detectives", genre: "Animation & Family", format: "2D HD" },
+      { title: "The Super Mario Galaxy Movie", genre: "Animation & Family", format: "IMAX 3D" },
+      { title: "Tom and Jerry: Forbidden Compass", genre: "Animation & Family", format: "2D HD" },
+      { title: "Toy Story 5", genre: "Animation & Family", format: "IMAX 3D" },
+
+      // Comedy & Satire (7)
+      { title: "Digger", genre: "Comedy & Satire", format: "2D HD" },
+      { title: "I Love Boosters", genre: "Comedy & Satire", format: "2D HD" },
+      { title: "Nirvanna the Band the Show the Movie", genre: "Comedy & Satire", format: "2D HD" },
+      { title: "Solo Mio", genre: "Comedy & Satire", format: "2D HD" },
+      { title: "The Devil Wears Prada 2", genre: "Comedy & Satire", format: "Dolby Atmos" },
+      { title: "The Invite.", genre: "Comedy & Satire", format: "2D HD" },
+      { title: "Wild Horse Nine", genre: "Comedy & Satire", format: "2D HD" },
+
+      // Drama, Biopic & Literary (9)
+      { title: "Behemoth!", genre: "Drama, Biopic & Literary", format: "2D HD" },
+      { title: "Cliff Booth (Hollywood)", genre: "Drama, Biopic & Literary", format: "Dolby Atmos" },
+      { title: "I Play Rocky", genre: "Drama, Biopic & Literary", format: "2D HD" },
+      { title: "Is God Is", genre: "Drama, Biopic & Literary", format: "2D HD" },
+      { title: "Michael", genre: "Drama, Biopic & Literary", format: "IMAX 2D" },
+      { title: "Remarkably Bright Creatures", genre: "Drama, Biopic & Literary", format: "2D HD" },
+      { title: "The Drama", genre: "Drama, Biopic & Literary", format: "2D HD" },
+      { title: "Wuthering Heights", genre: "Drama, Biopic & Literary", format: "2D HD" },
+      { title: "You Can See Everything", genre: "Drama, Biopic & Literary", format: "2D HD" },
+
+      // International & World Cinema (23)
+      { title: "A Letter to My Youth", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Aag Lagay Basti Mein", genre: "International & World Cinema", format: "Dual Audio" },
+      { title: "Bershama", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Blue Heron", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Bonolota Express", genre: "International & World Cinema", format: "2D HD" },
+      { title: "Brace Your Heart", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Burn", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Cyclone", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "En el camino", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Filipiñana", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Jimpa", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "La Bataille de Gaulle – Partie 2", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "La bola negra", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "La noche está marchándose ya", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Last Man in Tower", genre: "International & World Cinema", format: "2D HD" },
+      { title: "Love and New Notes", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Midday Meal", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Pegasus 3", genre: "International & World Cinema", format: "Dual Audio" },
+      { title: "Possible Love", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Rose", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Se Eu Fosse Vivo... Vivia", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "Shape of Momo", genre: "International & World Cinema", format: "Eng Sub" },
+      { title: "The Last One for the Road", genre: "International & World Cinema", format: "Eng Sub" }
+    ];
+
+    const DEFAULT_OMDB_KEY = "2a2502";
+    const STORAGE_KEY_API = "bioscope_omdb_key";
+    const STORAGE_KEY_CACHE = "bioscope_imdb_cache_v1";
+    const STORAGE_KEY_SEL = "bioscope_selected_v1";
+
+    let activeGenre = "All";
+    let searchQuery = "";
+    let sortMode = "default";
+    let imdbCache = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE) || "{}");
+    let selectedMap = JSON.parse(localStorage.getItem(STORAGE_KEY_SEL) || "{}");
+    let currentModalMovie = null;
+    let isSyncing = false;
+
+    function getActiveApiKey() {
+      return (localStorage.getItem(STORAGE_KEY_API) || "").trim() || DEFAULT_OMDB_KEY;
+    }
+
+    const RECENT_RELEASES_45D = new Set([
+      "Avengers: Doomsday",
+      "Dune: Part Three",
+      "The Hunger Games: Sunrise on the Reaping"
+    ]);
+
+    function isReleasedWithin45Days(movie) {
+      if (RECENT_RELEASES_45D.has(movie.title)) return true;
+      const cached = imdbCache[movie.title];
+      if (cached && cached.released && cached.released !== "N/A") {
+        const parsed = Date.parse(cached.released);
+        if (!Number.isNaN(parsed)) {
+          const diffDays = (Date.now() - parsed) / (1000 * 60 * 60 * 24);
+          return diffDays >= 0 && diffDays <= 45;
+        }
+      }
+      return false;
+    }
+
+    function isHiddenFormat(format) {
+      return !format || /\b(2d|4d|4dx)\b/i.test(format);
+    }
+
+    function escapeXml(str) {
+      return str.replace(/[<>&'"]/g, c => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+      }[c]));
+    }
+
+    function makeSvgPoster(title, genre) {
+      const [c1, c2, accent] = GENRE_COLORS[genre] || ["#222", "#111", "#b81d24"];
+      const words = title.split(" ");
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        if ((cur + " " + w).trim().length <= 14) {
+          cur = (cur + " " + w).trim();
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) lines.push(cur);
+      const displayLines = lines.slice(0, 4);
+      const startY = 230 - (displayLines.length - 1) * 18;
+      const textEls = displayLines.map((ln, idx) =>
+        `<text x="150" y="${startY + idx * 34}" text-anchor="middle" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="25">${escapeXml(ln)}</text>`
+      ).join("");
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="100%" stop-color="${c2}" />
+            </linearGradient>
+          </defs>
+          <rect width="300" height="450" fill="url(#g)" />
+          <circle cx="240" cy="95" r="80" fill="${accent}" opacity="0.16" />
+          <circle cx="60" cy="360" r="100" fill="${accent}" opacity="0.1" />
+          <rect x="24" y="388" width="44" height="4" rx="2" fill="${accent}" />
+          ${textEls}
+          <text x="150" y="416" text-anchor="middle" fill="#cccccc" font-family="Arial,Helvetica,sans-serif" font-size="11" letter-spacing="2">BIOSCOPE • 2026</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function getPosterUrl(movie) {
+      const cached = imdbCache[movie.title];
+      if (cached && cached.poster && cached.poster !== "N/A") {
+        return cached.poster;
+      }
+      return makeSvgPoster(movie.title, movie.genre);
+    }
+
+    function getRating(movie) {
+      const cached = imdbCache[movie.title];
+      if (cached && cached.rating && cached.rating !== "N/A") {
+        return cached.rating;
+      }
+      return "—";
+    }
+
+    function renderGenres() {
+      const bar = document.getElementById("genreBar");
+      bar.innerHTML = GENRES.map(g => {
+        const count = g === "All" ? RAW_MOVIES.length : RAW_MOVIES.filter(m => m.genre === g).length;
+        return `<button class="pill ${activeGenre === g ? 'active' : ''}" data-genre="${g}">${g} (${count})</button>`;
+      }).join("");
+
+      bar.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeGenre = btn.dataset.genre;
+          renderGenres();
+          renderGrid();
+        });
+      });
+    }
+
+    function getFilteredMovies() {
+      let list = RAW_MOVIES.filter(m => {
+        const matchGenre = activeGenre === "All" || m.genre === activeGenre;
+        const matchQuery = !searchQuery || m.title.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchGenre && matchQuery;
+      });
+
+      if (sortMode === "title") {
+        list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+      } else if (sortMode === "rating") {
+        list = [...list].sort((a, b) => {
+          const ra = parseFloat(getRating(a)) || 0;
+          const rb = parseFloat(getRating(b)) || 0;
+          return rb - ra || a.title.localeCompare(b.title);
+        });
+      }
+      return list;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("movieGrid");
+      const list = getFilteredMovies();
+
+      document.getElementById("countText").textContent = `Showing ${list.length} of ${RAW_MOVIES.length} movies`;
+      const syncedCount = Object.keys(imdbCache).length;
+      document.getElementById("syncedCountText").textContent = syncedCount > 0 ? `${syncedCount} synced from IMDb` : "";
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No movies found matching your search.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(m => {
+        const rating = getRating(m);
+        const isSel = Boolean(selectedMap[m.title]);
+        const shortGenre = m.genre.split(",")[0];
+        const fallback = makeSvgPoster(m.title, m.genre);
+        const poster = getPosterUrl(m);
+        const formatBadge = isHiddenFormat(m.format)
+          ? ""
+          : `<div class="badge-top">${escapeXml(m.format)}</div>`;
+        return `
+          <div class="card ${isSel ? 'selected' : ''}" data-title="${escapeXml(m.title)}">
+            <div class="poster-wrap">
+              <img src="${poster}" alt="${escapeXml(m.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'" />
+              ${formatBadge}
+              ${isReleasedWithin45Days(m) ? '<div class="badge-cam">[Cam Quality]</div>' : ''}
+              <div class="badge-rating"><span class="star">★</span>${rating}</div>
+            </div>
+            <div class="card-title" title="${escapeXml(m.title)}">${escapeXml(m.title)}</div>
+            <div class="card-sub">${escapeXml(shortGenre)} • 2026</div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", () => {
+          const title = card.dataset.title;
+          const movie = RAW_MOVIES.find(x => x.title === title);
+          if (movie) openDetailModal(movie);
+        });
+      });
+
+      updateBottomBar();
+    }
+
+    function updateBottomBar() {
+      const keys = Object.keys(selectedMap);
+      const bar = document.getElementById("bottomBar");
+      document.getElementById("selectedCount").textContent = keys.length;
+      bar.classList.toggle("visible", keys.length > 0);
+    }
+
+    function openDetailModal(movie) {
+      currentModalMovie = movie;
+      const cached = imdbCache[movie.title] || {};
+      const fallback = makeSvgPoster(movie.title, movie.genre);
+      const posterEl = document.getElementById("modalPoster");
+      posterEl.src = getPosterUrl(movie);
+      posterEl.onerror = () => { posterEl.onerror = null; posterEl.src = fallback; };
+
+      document.getElementById("modalTitle").textContent = movie.title;
+      const formatEl = document.getElementById("modalFormat");
+      if (isHiddenFormat(movie.format)) {
+        formatEl.style.display = "none";
+      } else {
+        formatEl.style.display = "inline-block";
+        formatEl.textContent = movie.format;
+      }
+      const camEl = document.getElementById("modalCam");
+      camEl.style.display = isReleasedWithin45Days(movie) ? "inline-block" : "none";
+      document.getElementById("modalGenre").textContent = movie.genre;
+      document.getElementById("modalRating").textContent = `★ ${getRating(movie)}`;
+      document.getElementById("modalPlot").textContent =
+        cached.plot && cached.plot !== "N/A"
+          ? cached.plot
+          : "Loading plot synopsis from IMDb/OMDb...";
+
+      const imdbBtn = document.getElementById("imdbLinkBtn");
+      if (cached.imdbID) {
+        imdbBtn.href = `https://www.imdb.com/title/${cached.imdbID}/`;
+        imdbBtn.textContent = "View on IMDb ↗";
+      } else {
+        imdbBtn.href = `https://www.imdb.com/find/?q=${encodeURIComponent(movie.title)}`;
+        imdbBtn.textContent = "Search on IMDb ↗";
+      }
+
+      const selTime = selectedMap[movie.title]?.time || "11:30 AM";
+      document.querySelectorAll(".time-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.time === selTime);
+      });
+
+      const toggleBtn = document.getElementById("toggleSelectBtn");
+      toggleBtn.textContent = selectedMap[movie.title] ? "Remove from Selection" : "Select Movie";
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    document.querySelectorAll(".time-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".time-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        if (currentModalMovie && selectedMap[currentModalMovie.title]) {
+          selectedMap[currentModalMovie.title].time = chip.dataset.time;
+          localStorage.setItem(STORAGE_KEY_SEL, JSON.stringify(selectedMap));
+        }
+      });
+    });
+
+    document.getElementById("toggleSelectBtn").addEventListener("click", () => {
+      if (!currentModalMovie) return;
+      const activeTime = document.querySelector(".time-chip.active")?.dataset.time || "11:30 AM";
+      if (selectedMap[currentModalMovie.title]) {
+        delete selectedMap[currentModalMovie.title];
+      } else {
+        selectedMap[currentModalMovie.title] = { time: activeTime };
+      }
+      localStorage.setItem(STORAGE_KEY_SEL, JSON.stringify(selectedMap));
+      document.getElementById("toggleSelectBtn").textContent = selectedMap[currentModalMovie.title] ? "Remove from Selection" : "Select Movie";
+      renderGrid();
+    });
+
+    document.getElementById("closeDetailModal").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.remove("open");
+    });
+
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") e.target.classList.remove("open");
+    });
+
+    document.getElementById("clearSelBtn").addEventListener("click", () => {
+      selectedMap = {};
+      localStorage.setItem(STORAGE_KEY_SEL, JSON.stringify(selectedMap));
+      renderGrid();
+    });
+
+    document.getElementById("confirmBtn").addEventListener("click", () => {
+      const lines = Object.entries(selectedMap).map(([t, info]) => `• ${t} (${info.time})`);
+      alert("BIOSCOPE Booking Selection:\n\n" + lines.join("\n"));
+    });
+
+    // Search & Sort
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      sortMode = e.target.value;
+      renderGrid();
+    });
+
+    // Settings modal
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      document.getElementById("apiKeyInput").value = getActiveApiKey();
+      document.getElementById("settingsModal").classList.add("open");
+    });
+
+    document.getElementById("closeSettingsModal").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.remove("open");
+    });
+
+    document.getElementById("settingsModal").addEventListener("click", (e) => {
+      if (e.target.id === "settingsModal") e.target.classList.remove("open");
+    });
+
+    document.getElementById("saveKeyBtn").addEventListener("click", () => {
+      const key = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem(STORAGE_KEY_API, key);
+      document.getElementById("settingsModal").classList.remove("open");
+      syncWithOMDb();
+    });
+
+    document.getElementById("clearCacheBtn").addEventListener("click", () => {
+      imdbCache = {};
+      localStorage.removeItem(STORAGE_KEY_CACHE);
+      renderGrid();
+      alert("Cached IMDb data cleared.");
+    });
+
+    // Throttled OMDb Sync
+    async function fetchMovieOMDb(title, apiKey) {
+      const cleanTitle = title.replace(/\s*\([^)]*\)/g, "").trim();
+      const url = `https://www.omdbapi.com/?apikey=${encodeURIComponent(apiKey)}&t=${encodeURIComponent(cleanTitle)}`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.Response === "True") {
+        return {
+          poster: data.Poster,
+          rating: data.imdbRating,
+          plot: data.Plot,
+          released: data.Released,
+          imdbID: data.imdbID
+        };
+      }
+      return null;
+    }
+
+    async function syncWithOMDb() {
+      const apiKey = getActiveApiKey();
+      if (!apiKey) {
+        document.getElementById("settingsModal").classList.add("open");
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+
+      const wrap = document.getElementById("syncBarWrap");
+      const text = document.getElementById("syncStatusText");
+      const fill = document.getElementById("syncBarFill");
+      wrap.classList.add("active");
+
+      const toFetch = RAW_MOVIES.filter(m => !imdbCache[m.title]);
+      const total = toFetch.length;
+
+      if (total === 0) {
+        text.textContent = "All movies are already cached from IMDb.";
+        fill.style.width = "100%";
+        setTimeout(() => wrap.classList.remove("active"), 2500);
+        isSyncing = false;
+        return;
+      }
+
+      let done = 0;
+      const batchSize = 4;
+      for (let i = 0; i < total; i += batchSize) {
+        const batch = toFetch.slice(i, i + batchSize);
+        await Promise.all(batch.map(async m => {
+          try {
+            const info = await fetchMovieOMDb(m.title, apiKey);
+            if (info) {
+              imdbCache[m.title] = info;
+            }
+          } catch (err) {
+            console.warn("OMDb fetch failed for", m.title, err);
+          } finally {
+            done++;
+          }
+        }));
+        localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(imdbCache));
+        const pct = Math.round((done / total) * 100);
+        text.textContent = `Syncing with IMDb... ${done} / ${total} (${pct}%)`;
+        fill.style.width = `${pct}%`;
+        renderGrid();
+        await new Promise(r => setTimeout(r, 150));
+      }
+
+      text.textContent = `Done! Synced ${Object.keys(imdbCache).length} movies from IMDb.`;
+      setTimeout(() => wrap.classList.remove("active"), 3000);
+      isSyncing = false;
+    }
+
+    document.getElementById("syncBtn").addEventListener("click", syncWithOMDb);
+
+    // Init
+    renderGenres();
+    renderGrid();
+    syncWithOMDb();
+  </script>
+</body>
+</html>
